@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniCode by Leroy 🚀</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#1e1e1e;--sidebar:#252526;--tab-bg:#2d2d2d;--tab-active:#1e1e1e;--tab-border:#3c3c3c;
+--text:#cccccc;--text-bright:#e0e0e0;--accent:#007acc;--hover:#2a2d2e;--border:#3c3c3c;
+--terminal-bg:#1a1a1a;--explorer-hover:#2a2d2e;--scrollbar:#424242;--btn:#0e639c;
+--input-bg:#3c3c3c;--danger:#f44747;--success:#6a9955;--menu-bg:#252526;
+}
+.light{
+--bg:#ffffff;--sidebar:#f3f3f3;--tab-bg:#ececec;--tab-active:#ffffff;--tab-border:#d4d4d4;
+--text:#333333;--text-bright:#1e1e1e;--accent:#007acc;--hover:#e8e8e8;--border:#d4d4d4;
+--terminal-bg:#f0f0f0;--explorer-hover:#e8e8e8;--scrollbar:#c1c1c1;--btn:#0e639c;
+--input-bg:#e0e0e0;--danger:#d32f2f;--success:#4caf50;--menu-bg:#f3f3f3;
+}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#titlebar{height:32px;background:var(--sidebar);display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--text);border-bottom:1px solid var(--border);justify-content:space-between;flex-shrink:0}
+#titlebar .title{font-weight:600;color:var(--text-bright)}
+#titlebar .controls{display:flex;gap:8px;align-items:center}
+#titlebar .controls button{background:none;border:none;color:var(--text);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:3px}
+#titlebar .controls button:hover{background:var(--hover)}
+#main{display:flex;flex:1;overflow:hidden}
+#sidebar{width:220px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#sidebar-header{padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text);display:flex;justify-content:space-between;align-items:center;font-weight:600}
+#sidebar-header button{background:none;border:none;color:var(--text);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:3px}
+#sidebar-header button:hover{background:var(--hover)}
+#file-list{flex:1;overflow-y:auto;padding:4px 0}
+.file-item{display:flex;align-items:center;padding:4px 12px;cursor:pointer;font-size:13px;gap:6px;user-select:none}
+.file-item:hover{background:var(--explorer-hover)}
+.file-item.active{background:var(--accent);color:#fff}
+.file-item .icon{font-size:14px;flex-shrink:0}
+.file-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .actions{display:none;gap:2px}
+.file-item:hover .actions{display:flex}
+.file-item .actions button{background:none;border:none;color:var(--text);cursor:pointer;font-size:11px;padding:1px 3px;border-radius:2px}
+.file-item .actions button:hover{color:var(--danger)}
+#editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:flex;background:var(--tab-bg);overflow-x:auto;flex-shrink:0;height:35px;border-bottom:1px solid var(--border)}
+#tabs::-webkit-scrollbar{height:3px}
+.tab{display:flex;align-items:center;padding:0 12px;font-size:12px;cursor:pointer;border-right:1px solid var(--border);gap:6px;white-space:nowrap;min-width:80px;background:var(--tab-bg);color:var(--text);height:100%}
+.tab.active{background:var(--tab-active);color:var(--text-bright);border-bottom:1px solid var(--accent)}
+.tab:hover{background:var(--hover)}
+.tab .close{font-size:14px;opacity:0;transition:opacity .1s}
+.tab:hover .close,.tab.active .close{opacity:1}
+.tab .close:hover{color:var(--danger)}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:var(--text);display:none}
+.tab.modified .dot{display:block}
+.tab.modified .close{display:none}
+#editor-container{flex:1;overflow:hidden}
+#welcome{display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;gap:16px;color:var(--text);opacity:.5}
+#welcome h1{font-size:28px;font-weight:300}
+#welcome p{font-size:14px}
+#terminal-wrapper{height:180px;background:var(--terminal-bg);border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#terminal-header{display:flex;align-items:center;padding:4px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text);justify-content:space-between;background:var(--sidebar);border-bottom:1px solid var(--border)}
+#terminal-header button{background:none;border:none;color:var(--text);cursor:pointer;font-size:14px}
+#terminal-output{flex:1;overflow-y:auto;padding:8px 12px;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:13px;white-space:pre-wrap;word-break:break-all}
+#terminal-output .err{color:var(--danger)}
+#terminal-output .ok{color:var(--success)}
+#terminal-output .info{color:var(--accent)}
+#terminal-input-line{display:flex;align-items:center;padding:4px 12px;gap:6px;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:13px}
+#terminal-input-line span{color:var(--success)}
+#terminal-input{flex:1;background:transparent;border:none;color:var(--text-bright);font-family:inherit;font-size:inherit;outline:none}
+.cm-editor{height:100%!important}
+.cm-editor .cm-scroller{overflow:auto}
+.cm-editor.cm-focused{outline:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:4px}
+.context-menu{position:fixed;background:var(--menu-bg);border:1px solid var(--border);border-radius:4px;padding:4px 0;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.4);min-width:160px}
+.context-menu div{padding:6px 20px;font-size:12px;cursor:pointer}
+.context-menu div:hover{background:var(--hover)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding-top:20vh;z-index:1000}
+.modal{background:var(--sidebar);border:1px solid var(--border);border-radius:6px;padding:16px;min-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.modal h3{font-size:13px;margin-bottom:10px;color:var(--text-bright)}
+.modal input{width:100%;padding:6px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:3px;color:var(--text-bright);font-size:13px;outline:none}
+.modal input:focus{border-color:var(--accent)}
+.modal .btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.modal button{padding:4px 14px;border:none;border-radius:3px;cursor:pointer;font-size:12px}
+.modal .btn-primary{background:var(--btn);color:#fff}
+.modal .btn-secondary{background:var(--input-bg);color:var(--text)}
+</style>
+</head>
+<body>
+
+<div id="titlebar">
+  <span class="title">🚀 MiniCode by Leroy</span>
+  <div class="controls">
+    <button onclick="toggleTheme()" title="ערכת נושא" id="theme-btn">🌙</button>
+    <button onclick="toggleTerminal()" title="טרמינל">⌨️</button>
+  </div>
+</div>
+
+<div id="main">
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <span>📁 קבצים</span>
+      <button onclick="showNewFileModal()" title="קובץ חדש">＋</button>
+    </div>
+    <div id="file-list"></div>
+  </div>
+  <div id="editor-area">
+    <div id="tabs"></div>
+    <div id="editor-container">
+      <div id="welcome"><h1>MiniCode 🚀</h1><p>צור קובץ חדש או בחר קובץ מהרשימה</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="terminal-wrapper">
+  <div id="terminal-header">
+    <span>⌨️ טרמינל</span>
+    <button onclick="clearTerminal()">🗑️</button>
+  </div>
+  <div id="terminal-output"><span class="info">ברוך הבא לטרמינל MiniCode! כתוב JavaScript והרץ עם Enter 🚀\n</span></div>
+  <div id="terminal-input-line">
+    <span>❯</span>
+    <input id="terminal-input" placeholder="כתוב JavaScript כאן..." autofocus>
+  </div>
+</div>
+
+<!-- CodeMirror 6 from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@codemirror/state@6/dist/index.cjs"></script>
+<!-- Using codemirror bundle for simplicity -->
+<script type="module">
+import {EditorView, basicSetup} from "https://esm.sh/codemirror@6.0";
+import {javascript} from "https://esm.sh/@codemirror/lang-javascript@6";
+import {html} from "https://esm.sh/@codemirror/lang-html@6";
+import {css} from "https://esm.sh/@codemirror/lang-css@6";
+import {python} from "https://esm.sh/@codemirror/lang-python@6";
+import {oneDark} from "https://esm.sh/@codemirror/theme-one-dark@6";
+import {EditorState} from "https://esm.sh/@codemirror/state@6";
+import {keymap} from "https://esm.sh/@codemirror/view@6";
+import {closeBrackets, closeBracketsKeymap} from "https://esm.sh/@codemirror/autocomplete@6";
+
+const STORAGE_KEY = 'minicode_files';
+const ACTIVE_KEY = 'minicode_active';
+
+const langMap = {
+  js: javascript, html: html, css: css, py: python
+};
+const iconMap = {
+  js: '🟨', html: '🟧', css: '🟦', py: '🐍'
+};
+const defaultContent = {
+  js: '// שלום עולם!\nconsole.log("Hello from MiniCode! 🚀");\n',
+  html: '<!DOCTYPE html>\n<html>\n<head><title>My Page</title></head>\n<body>\n  <h1>שלום!</h1>\n</body>\n</html>\n',
+  css: '/* סגנון */\nbody {\n  background: #1e1e1e;\n  color: white;\n  font-family: sans-serif;\n}\n',
+  py: '# פייתון\ndef greet(name):\n    print(f"שלום {name}!")\n\ngreet("Leroy")\n'
+};
+
+let files = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let openTabs = []; // filenames
+let activeFile = null;
+let editors = {}; // filename -> EditorView
+let isLight = false;
+
+// If no files, create a welcome file
+if (Object.keys(files).length === 0) {
+  files['main.js'] = defaultContent.js;
+  saveFiles();
+}
+
+function saveFiles() { localStorage.setItem(STORAGE_KEY, JSON.stringify(files)); }
+
+function getExt(name) { return name.split('.').pop().toLowerCase(); }
+
+function getLang(name) {
+  const ext = getExt(name);
+  return langMap[ext] ? langMap[ext]() : javascript();
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  el.innerHTML = '';
+  Object.keys(files).sort().forEach(name => {
+    const ext = getExt(name);
+    const div = document.createElement('div');
+    div.className = 'file-item' + (name === activeFile ? ' active' : '');
+    div.innerHTML = `<span class="icon">${iconMap[ext]||'📄'}</span><span class="name">${name}</span>
+      <span class="actions"><button onclick="event.stopPropagation();renameFile('${name}')" title="שנה שם">✏️</button><button onclick="event.stopPropagation();deleteFile('${name}')" title="מחק">🗑️</button></span>`;
+    div.onclick = () => openFile(name);
+    el.appendChild(div);
+  });
+}
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = '';
+  openTabs.forEach(name => {
+    const ext = getExt(name);
+    const div = document.createElement('div');
+    div.className = 'tab' + (name === activeFile ? ' active' : '');
+    div.innerHTML = `<span>${iconMap[ext]||'📄'}</span><span>${name}</span><span class="close" onclick="event.stopPropagation();closeTab('${name}')">✕</span>`;
+    div.onclick = () => switchTab(name);
+    el.appendChild(div);
+  });
+}
+
+function openFile(name) {
+  if (!openTabs.includes(name)) openTabs.push(name);
+  switchTab(name);
+}
+
+function switchTab(name) {
+  if (!files.hasOwnProperty(name)) return;
+  activeFile = name;
+  renderTabs();
+  renderFileList();
+
+  const container = document.getElementById('editor-container');
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  // Hide all editors
+  Object.values(editors).forEach(v => v.dom.style.display = 'none');
+
+  if (!editors[name]) {
+    const extensions = [
+      basicSetup,
+      getLang(name),
+      closeBrackets(),
+      keymap.of(closeBracketsKeymap),
+      EditorView.updateListener.of(update => {
+        if (update.docChanged) {
+          files[name] = update.state.doc.toString();
+          saveFiles();
+        }
+      })
+    ];
+    if (!isLight) extensions.push(oneDark);
+
+    const state = EditorState.create({
+      doc: files[name] || '',
+      extensions
+    });
+    const view = new EditorView({ state, parent: container });
+    editors[name] = view;
+  }
+  editors[name].dom.style.display = 'block';
+}
+
+function closeTab(name) {
+  const idx = openTabs.indexOf(name);
+  if (idx === -1) return;
+  openTabs.splice(idx, 1);
+
+  if (editors[name]) {
+    editors[name].destroy();
+    delete editors[name];
+  }
+
+  if (activeFile === name) {
+    if (openTabs.length > 0) {
+      switchTab(openTabs[Math.min(idx, openTabs.length - 1)]);
+    } else {
+      activeFile = null;
+      renderTabs();
+      renderFileList();
+      const welcome = document.getElementById('welcome');
+      if (welcome) welcome.style.display = 'flex';
+    }
+  } else {
+    renderTabs();
+  }
+}
+
+window.showNewFileModal = () => {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal">
+    <h3>📄 קובץ חדש</h3>
+    <input id="new-file-input" placeholder="שם הקובץ (למשל: app.js)" autofocus>
+    <div class="btns">
+      <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">ביטול</button>
+      <button class="btn-primary" onclick="createNewFile()">צור</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('new-file-input').focus(), 50);
+  document.getElementById('new-file-input').onkeydown = e => { if (e.key === 'Enter') createNewFile(); if (e.key === 'Escape') overlay.remove(); };
+};
+
+window.createNewFile = () => {
+  const input = document.getElementById('new-file-input');
+  const name = input.value.trim();
+  if (!name) return;
+  if (files[name]) { alert('קובץ כבר קיים!'); return; }
+  const ext = getExt(name);
+  files[name] = defaultContent[ext] || '';
+  saveFiles();
+  document.querySelector('.modal-overlay').remove();
+  renderFileList();
+  openFile(name);
+};
+
+window.deleteFile = (name) => {
+  if (!confirm(`למחוק את "${name}"?`)) return;
+  delete files[name];
+  saveFiles();
+  if (openTabs.includes(name)) closeTab(name);
+  renderFileList();
+};
+
+window.renameFile = (oldName) => {
+  const newName = prompt('שם חדש:', oldName);
+  if (!newName || newName === oldName) return;
+  if (files[newName]) { alert('שם קובץ כבר קיים!'); return; }
+  files[newName] = files[oldName];
+  delete files[oldName];
+  saveFiles();
+
+  const tabIdx = openTabs.indexOf(oldName);
+  if (tabIdx !== -1) openTabs[tabIdx] = newName;
+  if (editors[oldName]) {
+    editors[oldName].destroy();
+    delete editors[oldName];
+  }
+  if (activeFile === oldName) activeFile = newName;
+  renderFileList();
+  renderTabs();
+  if (activeFile === newName) switchTab(newName);
+};
+
+window.closeTab = closeTab;
+
+// Theme toggle
+window.toggleTheme = () => {
+  isLight = !isLight;
+  document.body.classList.toggle('light', isLight);
+  document.getElementById('theme-btn').textContent = isLight ? '☀️' : '🌙';
+  // Rebuild all editors for theme change
+  const openNames = [...openTabs];
+  openNames.forEach(name => {
+    if (editors[name]) {
+      editors[name].destroy();
+      delete editors[name];
+    }
+  });
+  if (activeFile) switchTab(activeFile);
+};
+
+// Terminal toggle
+let termVisible = true;
+window.toggleTerminal = () => {
+  termVisible = !termVisible;
+  document.getElementById('terminal-wrapper').style.display = termVisible ? 'flex' : 'none';
+};
+
+window.clearTerminal = () => {
+  document.getElementById('terminal-output').innerHTML = '';
+};
+
+// Terminal
+document.getElementById('terminal-input').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const input = e.target;
+  const code = input.value;
+  if (!code.trim()) return;
+  input.value = '';
+
+  const output = document.getElementById('terminal-output');
+  output.innerHTML += `<span class="info">❯ ${code}\n</span>`;
+
+  try {
+    const result = eval(code);
+    if (result !== undefined) output.innerHTML += `<span class="ok">${String(result)}\n</span>`;
+  } catch (err) {
+    output.innerHTML += `<span class="err">❌ ${err.message}\n</span>`;
+  }
+  output.scrollTop = output.scrollHeight;
+});
+
+// Init
+renderFileList();
+openFile(Object.keys(files).sort()[0]);
+</script>
+</body>
+</html>
